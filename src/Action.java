@@ -6,14 +6,19 @@ public class Action
 
     private Task after;
 
-    public Action(String type, Task before, Task after) {}
+    public Action(String type, Task before, Task after) {
+        this.type = type;
+        this.before = before;
+        this.after = after;
+    }
 
     public String getType()
-    { return null; }
+    { return type; }
     public Task getBefore()
-    { return null; }
+    { return before; }
     public Task getAfter()
-    { return null; }
+    { return after; }
+
 
 
 

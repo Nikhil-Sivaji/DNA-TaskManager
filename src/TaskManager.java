@@ -34,22 +34,31 @@ public class TaskManager implements Scheduler
         Task task = new Task(nextId, title, priority, deadline);
         nextId++;
         tasks.add(task);
+        undoManager.saveAction(new Action("ADD",null, task.copy()));
         return task;
     }
 
     public boolean removeTask(int id)
     {
-        return tasks.remove(searchTask(id));
+        Task task = searchTask(id);
+        if (task == null) {
+            return false;
+        }
+        tasks.remove(task);
+        undoManager.saveAction(new Action("REMOVE",task.copy(), null));
+        return true;
     }
 
     public boolean editTask(int id, String title, int newPriority, LocalDateTime newDeadline)
     {
-        if(searchTask(id) == null) {
+        Task task = searchTask(id);
+        if (task == null) {
             return false;
         }
-        searchTask(id).setTitle(title);
-        searchTask(id).setPriority(newPriority);
-        searchTask(id).setDeadline(newDeadline);
+        Task before = task.copy();
+        task.setPriority(newPriority);
+        task.setDeadline(newDeadline);
+        undoManager.saveAction(new Action("EDIT",before, task.copy()));
         return true;
     }
 
@@ -76,9 +85,9 @@ public class TaskManager implements Scheduler
             }
         }
 
-        ArrayList<Task> result = new ArrayList<>(urgentTasks);
+        ArrayList<Task> result = new ArrayList<>();
 
-        while(result.size() < n)
+        while(!urgentTasks.isEmpty() && result.size() < n)
         {
             result.add(urgentTasks.poll());
         }
@@ -88,26 +97,93 @@ public class TaskManager implements Scheduler
 
     public boolean completeTask(int id)
     {
-        if(searchTask(id) == null)
-        {
+        Task task = searchTask(id);
+        if (task == null) {
             return false;
         }
-
-        searchTask(id).setCompleted(true);
+        Task before = task.copy();
+        task.setCompleted(true);
+        undoManager.saveAction(new Action("COMPLETE",before,task.copy()));
         return true;
-
-
     }
 
 
     //Remaining Methods
-    public List<Task> sortByPriority(){ return null;}
+    public List<Task> getMostUrgentTasks() {
+        return getUrgentTasks(3);
+    }
+    public List<Task> sortByPriority()
+    {
+        LinkedList<Task> sortedTasks = new LinkedList<>(this.tasks);
+        sortedTasks.sort(Comparator.comparing(Task::getPriority, Comparator.reverseOrder()).thenComparing(Task::getDeadline));
+        return sortedTasks;
+    }
+    public List<Task> getOverdueTasks()
+    {
+        List<Task> overdue = new ArrayList<>();
+        for(Task task : tasks) {
+            if(task.isOverdue())
+            {
+                overdue.add(task);
+            }
+        }
+        return overdue;
+    }
 
-    public List<Task> getOverdueTasks(){ return null;}
+    public boolean undo()
+    {
+        Action action = undoManager.popUndo();
+        if (action == null) {
+            return false;
+        }
+        switch (action.getType()) {
+            case "ADD":
+                tasks.remove(searchTask(action.getAfter().getId()));
+                break;
+            case "REMOVE":
+                tasks.add(action.getBefore());
+                break;
+            case "EDIT":
+            case "COMPLETE":
+                restore(action.getBefore());
+                break;
+        }
+        return true;
+    }
 
-    public boolean undo(){ return false; }
+    public boolean redo()
+    {
+        Action action = undoManager.popRedo();
+        if (action == null) {
+            return false;
+        }
+        switch (action.getType()) {
+            case "ADD":
+                tasks.add(action.getAfter().copy());
+                break;
+            case "REMOVE":
+                tasks.remove(searchTask(action.getAfter().getId()));
+                break;
+            case "EDIT":
+            case "COMPLETE":
+                restore(action.getAfter());
+                break;
+        }
+        return true;
+    }
 
-    public boolean redo(){ return false;}
+    private void restore(Task snapshot) {
+        Task task = searchTask(snapshot.getId());
+        if(task != null) {
+            task.setTitle(snapshot.getTitle());
+            task.setPriority(snapshot.getPriority());
+            task.setDeadline(snapshot.getDeadline());
+            task.setCompleted(snapshot.isCompleted());
+        }
+    }
+
+
+
 
 
 
