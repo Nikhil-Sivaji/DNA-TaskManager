@@ -4,9 +4,16 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.LocalDateTime;
 
+/**
+ * Runs the task scheduler in the console with a menu.
+ */
 public class Main
 {
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    /**
+     * Shows the menu over and over until the user exits.
+     * @param args not used
+     */
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);
         TaskManager manager = new TaskManager();
@@ -104,6 +111,10 @@ public class Main
         }
     }
 
+    /**
+     * Prints each task on its own line, with (done) next to the finished ones.
+     * @param tasks the tasks to print
+     */
     public static void printTasks(List<Task> tasks) {
         if(tasks.isEmpty()) {
             System.out.println("No tasks found.");
@@ -115,6 +126,12 @@ public class Main
         }
     }
 
+    /**
+     * Keeps asking until the user types a whole number.
+     * @param in the scanner to read from
+     * @param prompt the message to show the user
+     * @return the number they typed
+     */
     private static int readInt(Scanner in, String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -126,6 +143,12 @@ public class Main
             }
         }
     }
+    /**
+     * Keeps asking until the user types a date in the right format.
+     * @param in the scanner to read from
+     * @param prompt the message to show the user
+     * @return the date and time they typed
+     */
     private static LocalDateTime readDate(Scanner in, String prompt) {
         while (true) {
             System.out.print(prompt);

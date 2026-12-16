@@ -1,6 +1,11 @@
 import java.time.LocalDateTime;
 import java.util.*;
 
+
+/**
+ * Does the main work of the scheduler. Keeps the tasks in a LinkedList
+ * and uses UndoManager for undo and redo.
+ */
 public class TaskManager implements Scheduler
 {
 
@@ -8,6 +13,9 @@ public class TaskManager implements Scheduler
     private UndoManager undoManager;
     private int nextId;
 
+    /**
+     * Starts with no tasks. The first id is 1.
+     */
     public TaskManager()
     {
         this.tasks = new LinkedList<>();
@@ -16,6 +24,11 @@ public class TaskManager implements Scheduler
 
     }
 
+    /**
+     * Searches for a task with the given ID by going through the list one by one.
+     * @param id the id to look for
+     * @return the task with that id, or null if it's not in the list
+     */
     public Task searchTask(int id)
     {
         Task task = null;
@@ -29,6 +42,13 @@ public class TaskManager implements Scheduler
         return task;
     }
 
+    /**
+     * Makes a new task, gives it the next id, and adds it to the list.
+     * @param title name of the task
+     * @param priority how important it is, higher is more important
+     * @param deadline when it's due
+     * @return the new task
+     */
     public Task addTask(String title, int priority, LocalDateTime deadline)
     {
         Task task = new Task(nextId, title, priority, deadline);
@@ -38,6 +58,11 @@ public class TaskManager implements Scheduler
         return task;
     }
 
+    /**
+     * Removes a task from the list and saves it so it can be undone.
+     * @param id id of the task to remove
+     * @return true if it was removed, false if the id wasn't found
+     */
     public boolean removeTask(int id)
     {
         Task task = searchTask(id);
@@ -49,6 +74,14 @@ public class TaskManager implements Scheduler
         return true;
     }
 
+    /**
+     * Edits a task and saves the old version so it can be undone.
+     * @param id id of the task to edit
+     * @param title the new title
+     * @param newPriority the new priority
+     * @param newDeadline the new deadline
+     * @return true if it was edited, false if the id wasn't found
+     */
     public boolean editTask(int id, String title, int newPriority, LocalDateTime newDeadline)
     {
         Task task = searchTask(id);
@@ -56,17 +89,26 @@ public class TaskManager implements Scheduler
             return false;
         }
         Task before = task.copy();
+        task.setTitle(title);
         task.setPriority(newPriority);
         task.setDeadline(newDeadline);
         undoManager.saveAction(new Action("EDIT",before, task.copy()));
         return true;
     }
 
+    /**
+     * Gets all the tasks.
+     * @return the list of tasks in the order they're stored
+     */
     public List<Task> getAllTasks()
     {
         return tasks;
     }
 
+    /**
+     * Sorts a copy of the list by deadline, so the original order stays the same.
+     * @return new list with the earliest deadline first
+     */
     public List<Task> sortByDeadline()
     {
         LinkedList<Task> sortedTasks = new LinkedList<>(this.tasks);
@@ -74,6 +116,12 @@ public class TaskManager implements Scheduler
         return sortedTasks;
     }
 
+    /**
+     * Uses a PriorityQueue to find the most urgent tasks that aren't done yet.
+     * Earliest deadline goes first, and if there's a tie the higher priority wins.
+     * @param n the max number of tasks to get
+     * @return list of up to n tasks, most urgent first
+     */
     public List<Task> getUrgentTasks(int n)
     {
         PriorityQueue<Task> urgentTasks = new PriorityQueue<>(Comparator.comparing(Task::getDeadline).thenComparing(Task::getPriority, Comparator.reverseOrder()));
@@ -95,6 +143,11 @@ public class TaskManager implements Scheduler
 
     }
 
+    /**
+     * Marks a task as done and saves it so it can be undone.
+     * @param id id of the task that's done
+     * @return true if it worked, false if the id wasn't found
+     */
     public boolean completeTask(int id)
     {
         Task task = searchTask(id);
@@ -109,15 +162,27 @@ public class TaskManager implements Scheduler
 
 
     //Remaining Methods
+    /**
+     * Gets the top 3 most urgent tasks.
+     * @return list of up to 3 tasks
+     */
     public List<Task> getMostUrgentTasks() {
         return getUrgentTasks(3);
     }
+    /**
+     * Sorts a copy of the list by priority. If two are the same, the earlier deadline goes first.
+     * @return new list with the highest priority first
+     */
     public List<Task> sortByPriority()
     {
         LinkedList<Task> sortedTasks = new LinkedList<>(this.tasks);
         sortedTasks.sort(Comparator.comparing(Task::getPriority, Comparator.reverseOrder()).thenComparing(Task::getDeadline));
         return sortedTasks;
     }
+    /**
+     * Goes through the list and finds every task that's overdue.
+     * @return list of the overdue tasks
+     */
     public List<Task> getOverdueTasks()
     {
         List<Task> overdue = new ArrayList<>();
@@ -130,6 +195,10 @@ public class TaskManager implements Scheduler
         return overdue;
     }
 
+    /**
+     * Undoes the last add, remove, edit or complete.
+     * @return true if it undid something, false if there was nothing to undo
+     */
     public boolean undo()
     {
         Action action = undoManager.popUndo();
@@ -151,6 +220,10 @@ public class TaskManager implements Scheduler
         return true;
     }
 
+    /**
+     * Does the last undone action again.
+     * @return true if it redid something, false if there was nothing to redo
+     */
     public boolean redo()
     {
         Action action = undoManager.popRedo();
@@ -162,7 +235,7 @@ public class TaskManager implements Scheduler
                 tasks.add(action.getAfter().copy());
                 break;
             case "REMOVE":
-                tasks.remove(searchTask(action.getAfter().getId()));
+                tasks.remove(searchTask(action.getBefore().getId()));
                 break;
             case "EDIT":
             case "COMPLETE":
@@ -172,6 +245,10 @@ public class TaskManager implements Scheduler
         return true;
     }
 
+    /**
+     * Helper for undo and redo. Puts the saved info back into the real task.
+     * @param snapshot the saved copy of the task
+     */
     private void restore(Task snapshot) {
         Task task = searchTask(snapshot.getId());
         if(task != null) {

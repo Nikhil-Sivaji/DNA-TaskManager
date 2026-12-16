@@ -1,6 +1,9 @@
 import javax.swing.*;
 import java.awt.*;
 
+/**
+ * A simple window for the task manager. It's experimental and isn't connected to TaskManager yet.
+ */
 public class TaskManagerGUI extends JFrame {
 
     private final DefaultListModel<String> listModel = new DefaultListModel<>();// Data behind on screen list
@@ -8,6 +11,9 @@ public class TaskManagerGUI extends JFrame {
     private final JTextField jTextField = new JTextField(20);// The field where we type our name
     private final JSpinner jSpinner = new JSpinner(new SpinnerNumberModel(1, 1, 10, 1));// Basically creates the drop down  which allows you to click the priority of the task
 
+    /**
+     * Sets up the window with the text box, buttons, pictures and task list.
+     */
     public TaskManagerGUI() {
         super("DNA Task Manager");
         setDefaultCloseOperation(EXIT_ON_CLOSE);// Makes program stop when u exit
@@ -75,6 +81,9 @@ public class TaskManagerGUI extends JFrame {
     }
 
     //The visiula for siplaying the task
+    /**
+     * Adds what the user typed to the list on screen. Shows a message if the name is empty.
+     */
     private void addTask() {
         String name = jTextField.getText().trim();//Name of the task is added on it(Note: external to back end we developed)
         if (name.isEmpty()) {
@@ -89,6 +98,9 @@ public class TaskManagerGUI extends JFrame {
 
 
 
+    /**
+     * Removes the selected task from the screen. Shows a message if nothing is selected.
+     */
     private void removeTask() {
         int i = listTask.getSelectedIndex();
         if (i < 0) {
@@ -99,13 +111,23 @@ public class TaskManagerGUI extends JFrame {
         refreshList();
     }
 
+    /**
+     * Runs when you click Undo. Doesn't really undo anything yet since the backend isn't connected.
+     */
     private void undo() { //Refresh list is empty, this requires back end and due to time contraint we wont be linkng the two
         refreshList();
     }
 
+    /**
+     * Supposed to update the list from the backend, but it's empty for now.
+     */
     private void refreshList() {
     }
 
+    /**
+     * Opens the window.
+     * @param args not used
+     */
     public static void main(String[] args)
     {
 
