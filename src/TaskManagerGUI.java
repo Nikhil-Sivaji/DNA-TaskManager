@@ -33,16 +33,16 @@ public class TaskManagerGUI extends JFrame {
         JPanel header = new JPanel(new BorderLayout(8, 0));// This is the header with the images :)))
         header.add(input, BorderLayout.CENTER);
 
-        ImageIcon leftLogo = new ImageIcon("src/logo.png");//My pic
-
+        ImageIcon leftLogo = new ImageIcon("src/arjun.png");//My pic
+        ImageIcon appLogo = new ImageIcon("src/logo.png");
         ImageIcon rightLogo = new ImageIcon("src/dhruv.png");//Dhruv's pic
         System.out.println("Left: " + leftLogo.getIconWidth() + "  Right: " + rightLogo.getIconWidth());
 
         if (leftLogo.getIconWidth() > 0)  // If the width basically exists
         {
 
-            setIconImage(leftLogo.getImage());
-            try { Taskbar.getTaskbar().setIconImage(leftLogo.getImage()); }
+            setIconImage(appLogo.getImage());
+            try { Taskbar.getTaskbar().setIconImage(appLogo.getImage()); }
             catch (Exception ignored) {}
             Image small = leftLogo.getImage().getScaledInstance(64, 64, Image.SCALE_SMOOTH);
             header.add(new JLabel(new ImageIcon(small)), BorderLayout.WEST);
