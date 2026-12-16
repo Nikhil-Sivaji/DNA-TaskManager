@@ -81,7 +81,14 @@ public class Main
                     break;
                 }
                 case "6":
-                    printTasks(manager.getAllTasks());
+                    List<Task> all = manager.getAllTasks();
+                    if (all.isEmpty()) {
+                        System.out.println("No tasks yet.");
+                    } else {
+                        for (Task t : all) {
+                            System.out.println(t);
+                        }
+                    }
                     break;
                 case "7":
                     printTasks(manager.sortByDeadline());

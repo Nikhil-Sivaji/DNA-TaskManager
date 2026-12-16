@@ -135,7 +135,10 @@ public class Task
     @Override
     public String toString()
     {
-        return "[" + getPriority() + " " + getDeadline().toString() + " " + getTitle() + " id: " + getId() + "]";
+        return "[" + getId() + "] " + getTitle()
+                + " | priority " + getPriority()
+                + " | due " + getDeadline().format(java.time.format.DateTimeFormatter.ofPattern("MMM d, h:mm a"))
+                + (isCompleted() ? " | done" : "");
     }
 
 }
